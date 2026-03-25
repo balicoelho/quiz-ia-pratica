@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quiz IA na Prática — brillIAnt</title>
+<meta name="description" content="Teste seus conhecimentos sobre Inteligência Artificial com o quiz do workshop IA na Prática da brillIAnt.">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+  :root {
+    --navy: #0d1117;
+    --navy-light: #161b22;
+    --navy-lighter: #21262d;
+    --cyan: #00e5c8;
+    --cyan-glow: rgba(0, 229, 200, 0.15);
+    --cyan-glow-strong: rgba(0, 229, 200, 0.3);
+    --white: #ffffff;
+    --gray: #8b949e;
+    --gray-light: #c9d1d9;
+    --green: #3fb950;
+    --red: #f85149;
+    --yellow: #d29922;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--navy);
+    color: var(--white);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background animated particles */
+  .bg-particles {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+
+  .particle {
+    position: absolute;
+    width: 4px; height: 4px;
+    background: var(--cyan);
+    border-radius: 50%;
+    opacity: 0;
+    animation: float-particle linear infinite;
+  }
+
+  @keyframes float-particle {
+    0% { opacity: 0; transform: translateY(100vh) scale(0); }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.6; }
+    100% { opacity: 0; transform: translateY(-10vh) scale(1); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 720px;
+    margin: 0 auto;
+    padding: 20px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* Logo */
+  .logo {
+    font-size: 1.8rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+    user-select: none;
+  }
+
+  .logo .ia {
+    color: var(--cyan);
+    text-shadow: 0 0 20px var(--cyan-glow-strong);
+  }
+
+  /* Cards */
+  .card {
+    background: var(--navy-light);
+    border: 1px solid var(--navy-lighter);
+    border-radius: 20px;
+    padding: 40px 32px;
+    width: 100%;
+    max-width: 640px;
+    text-align: center;
+    animation: fadeInUp 0.5s ease-out;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  @keyframes scaleIn {
+    from { opacity: 0; transform: scale(0.9); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-5px); }
+    80% { transform: translateX(5px); }
+  }
+
+  @keyframes confetti-fall {
+    0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+    100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Start Screen */
+  .screen { display: none; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+  .hero-icon {
+    font-size: 4rem;
+    margin-bottom: 16px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  h1 {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+    line-height: 1.2;
+  }
+
+  h1 .highlight {
+    color: var(--cyan);
+  }
+
+  .subtitle {
+    color: var(--gray-light);
+    font-size: 1rem;
+    margin-bottom: 28px;
+    line-height: 1.5;
+  }
+
+  .workshop-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--cyan-glow);
+    border: 1px solid rgba(0, 229, 200, 0.2);
+    border-radius: 50px;
+    padding: 8px 20px;
+    font-size: 0.85rem;
+    color: var(--cyan);
+    font-weight: 600;
+    margin-bottom: 28px;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 32px;
+    width: 100%;
+  }
+
+  .info-item {
+    background: var(--navy);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .info-item .info-value {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: var(--cyan);
+  }
+
+  .info-item .info-label {
+    font-size: 0.75rem;
+    color: var(--gray);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 16px 40px;
+    border: none;
+    border-radius: 14px;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+  }
+
+  .btn-primary {
+    background: var(--cyan);
+    color: var(--navy);
+    box-shadow: 0 4px 24px var(--cyan-glow-strong);
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px var(--cyan-glow-strong);
+  }
+
+  .btn-primary:active {
+    transform: translateY(0);
+  }
+
+  .btn-secondary {
+    background: var(--navy-lighter);
+    color: var(--white);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  .btn-secondary:hover {
+    background: rgba(255,255,255,0.1);
+    transform: translateY(-2px);
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 24px;
+  }
+
+  /* Progress Bar */
+  .progress-section {
+    width: 100%;
+    max-width: 640px;
+    margin-bottom: 20px;
+    animation: fadeIn 0.5s ease;
+  }
+
+  .progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .progress-text {
+    font-size: 0.85rem;
+    color: var(--gray);
+    font-weight: 500;
+  }
+
+  .progress-score {
+    font-size: 0.85rem;
+    color: var(--cyan);
+    font-weight: 600;
+  }
+
+  .progress-bar {
+    width: 100%;
+    height: 6px;
+    background: var(--navy-lighter);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan), #00b4d8);
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+
+  /* Question */
+  .question-category {
+    display: inline-block;
+    background: var(--cyan-glow);
+    color: var(--cyan);
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 4px 14px;
+    border-radius: 50px;
+    margin-bottom: 20px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .question-text {
+    font-size: 1.2rem;
+    font-weight: 700;
+    line-height: 1.5;
+    margin-bottom: 28px;
+    color: var(--white);
+  }
+
+  /* Options */
+  .options-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    width: 100%;
+  }
+
+  .option-btn {
+    width: 100%;
+    padding: 16px 20px;
+    background: var(--navy);
+    border: 2px solid var(--navy-lighter);
+    border-radius: 14px;
+    color: var(--white);
+    font-family: inherit;
+    font-size: 0.95rem;
+    font-weight: 500;
+    text-align: left;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .option-btn:hover:not(:disabled) {
+    border-color: var(--cyan);
+    background: var(--cyan-glow);
+    transform: translateX(4px);
+  }
+
+  .option-btn:disabled {
+    cursor: default;
+  }
+
+  .option-letter {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    background: var(--navy-lighter);
+    font-weight: 700;
+    font-size: 0.85rem;
+    flex-shrink: 0;
+    transition: all 0.25s ease;
+  }
+
+  .option-btn:hover:not(:disabled) .option-letter {
+    background: var(--cyan);
+    color: var(--navy);
+  }
+
+  .option-btn.correct {
+    border-color: var(--green);
+    background: rgba(63, 185, 80, 0.1);
+    animation: scaleIn 0.3s ease;
+  }
+
+  .option-btn.correct .option-letter {
+    background: var(--green);
+    color: var(--navy);
+  }
+
+  .option-btn.wrong {
+    border-color: var(--red);
+    background: rgba(248, 81, 73, 0.1);
+    animation: shake 0.4s ease;
+  }
+
+  .option-btn.wrong .option-letter {
+    background: var(--red);
+    color: var(--white);
+  }
+
+  .option-btn.dimmed {
+    opacity: 0.4;
+  }
+
+  /* Feedback */
+  .feedback {
+    margin-top: 20px;
+    padding: 16px 20px;
+    border-radius: 14px;
+    font-size: 0.9rem;
+    line-height: 1.5;
+    animation: fadeInUp 0.3s ease;
+    text-align: left;
+  }
+
+  .feedback.correct {
+    background: rgba(63, 185, 80, 0.1);
+    border: 1px solid rgba(63, 185, 80, 0.2);
+    color: var(--green);
+  }
+
+  .feedback.wrong {
+    background: rgba(248, 81, 73, 0.1);
+    border: 1px solid rgba(248, 81, 73, 0.2);
+    color: var(--red);
+  }
+
+  .feedback-icon {
+    font-size: 1.1rem;
+    margin-right: 6px;
+  }
+
+  .next-btn-wrapper {
+    margin-top: 24px;
+    animation: fadeIn 0.5s ease 0.3s both;
+  }
+
+  /* Result Screen */
+  .result-icon {
+    font-size: 5rem;
+    margin-bottom: 16px;
+  }
+
+  .result-score {
+    font-size: 3.5rem;
+    font-weight: 900;
+    color: var(--cyan);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .result-score-label {
+    font-size: 0.9rem;
+    color: var(--gray);
+    margin-bottom: 24px;
+  }
+
+  .result-title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .result-desc {
+    color: var(--gray-light);
+    font-size: 0.95rem;
+    line-height: 1.6;
+    margin-bottom: 28px;
+    max-width: 480px;
+  }
+
+  .result-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    width: 100%;
+    margin-bottom: 28px;
+  }
+
+  .stat-card {
+    background: var(--navy);
+    border-radius: 12px;
+    padding: 16px 12px;
+    text-align: center;
+  }
+
+  .stat-value {
+    font-size: 1.5rem;
+    font-weight: 800;
+  }
+
+  .stat-value.green { color: var(--green); }
+  .stat-value.red { color: var(--red); }
+  .stat-value.cyan { color: var(--cyan); }
+
+  .stat-label {
+    font-size: 0.7rem;
+    color: var(--gray);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 4px;
+  }
+
+  .rank-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 24px;
+    border-radius: 50px;
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 20px;
+  }
+
+  .rank-badge.beginner {
+    background: rgba(210, 153, 34, 0.15);
+    border: 1px solid rgba(210, 153, 34, 0.3);
+    color: var(--yellow);
+  }
+
+  .rank-badge.practitioner {
+    background: rgba(0, 229, 200, 0.15);
+    border: 1px solid rgba(0, 229, 200, 0.3);
+    color: var(--cyan);
+  }
+
+  .rank-badge.expert {
+    background: rgba(63, 185, 80, 0.15);
+    border: 1px solid rgba(63, 185, 80, 0.3);
+    color: var(--green);
+  }
+
+  /* Confetti */
+  .confetti-container {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 100;
+    overflow: hidden;
+  }
+
+  .confetti-piece {
+    position: absolute;
+    top: -10px;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    animation: confetti-fall linear forwards;
+  }
+
+  /* Timer bar */
+  .timer-bar {
+    width: 100%;
+    height: 4px;
+    background: var(--navy-lighter);
+    border-radius: 2px;
+    margin-top: 20px;
+    overflow: hidden;
+  }
+
+  .timer-fill {
+    height: 100%;
+    background: var(--cyan);
+    border-radius: 2px;
+    transition: width 0.1s linear;
+  }
+
+  .timer-fill.warning { background: var(--yellow); }
+  .timer-fill.danger { background: var(--red); }
+
+  /* Footer */
+  .footer {
+    margin-top: 32px;
+    text-align: center;
+    color: var(--gray);
+    font-size: 0.8rem;
+  }
+
+  .footer a {
+    color: var(--cyan);
+    text-decoration: none;
+  }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .container { padding: 16px; }
+    .card { padding: 28px 20px; border-radius: 16px; }
+    h1 { font-size: 1.5rem; }
+    .question-text { font-size: 1.05rem; }
+    .option-btn { padding: 14px 16px; font-size: 0.9rem; }
+    .result-score { font-size: 2.8rem; }
+    .result-stats { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .stat-card { padding: 12px 8px; }
+    .info-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn { padding: 14px 28px; font-size: 0.9rem; }
+    .hero-icon { font-size: 3rem; }
+    .logo { font-size: 1.5rem; }
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--navy); }
+  ::-webkit-scrollbar-thumb { background: var(--navy-lighter); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- Background Particles -->
+<div class="bg-particles" id="particles"></div>
+
+<!-- Confetti Container -->
+<div class="confetti-container" id="confetti"></div>
+
+<!-- ===== START SCREEN ===== -->
+<div class="container">
+  <div class="screen active" id="startScreen">
+    <div class="logo">brill<span class="ia">IA</span>nt</div>
+    <div class="card">
+      <div class="hero-icon">🧠</div>
+      <h1><span class="highlight">IA</span> na Prática</h1>
+      <p class="subtitle">Teste seus conhecimentos sobre Inteligência Artificial!<br>Descubra o quanto você já sabe sobre IA no dia a dia.</p>
+      <div class="workshop-badge">
+        <span>🎓</span> Workshop com Bárbara Coelho
+      </div>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-value">20</div>
+          <div class="info-label">Perguntas</div>
+        </div>
+        <div class="info-item">
+          <div class="info-value">~5 min</div>
+          <div class="info-label">Duração</div>
+        </div>
+        <div class="info-item">
+          <div class="info-value">3</div>
+          <div class="info-label">Níveis</div>
+        </div>
+        <div class="info-item">
+          <div class="info-value">10+</div>
+          <div class="info-label">Temas</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="startQuiz()">
+        Começar Quiz →
+      </button>
+    </div>
+    <div class="footer">
+      <p>brill<span style="color:var(--cyan)">IA</span>nt — Inteligência Artificial na Prática</p>
+    </div>
+  </div>
+
+  <!-- ===== QUIZ SCREEN ===== -->
+  <div class="screen" id="quizScreen">
+    <div class="logo">brill<span class="ia">IA</span>nt</div>
+    <div class="progress-section">
+      <div class="progress-header">
+        <span class="progress-text" id="progressText">Pergunta 1 de 20</span>
+        <span class="progress-score" id="progressScore">0 pontos</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+    </div>
+    <div class="card" id="questionCard">
+      <div class="question-category" id="questionCategory">Categoria</div>
+      <div class="question-text" id="questionText">Pergunta aqui?</div>
+      <div class="options-list" id="optionsList"></div>
+      <div id="feedbackArea"></div>
+      <div id="nextBtnArea"></div>
+    </div>
+  </div>
+
+  <!-- ===== RESULT SCREEN ===== -->
+  <div class="screen" id="resultScreen">
+    <div class="logo">brill<span class="ia">IA</span>nt</div>
+    <div class="card">
+      <div class="result-icon" id="resultIcon">🏆</div>
+      <div class="result-score" id="resultScore">0%</div>
+      <div class="result-score-label" id="resultScoreDetail">0 de 20 acertos</div>
+      <div class="rank-badge" id="rankBadge">
+        <span id="rankIcon">🌟</span>
+        <span id="rankTitle">Nível</span>
+      </div>
+      <h2 class="result-title" id="resultTitle">Parabéns!</h2>
+      <p class="result-desc" id="resultDesc">Descrição do resultado.</p>
+      <div class="result-stats">
+        <div class="stat-card">
+          <div class="stat-value green" id="statCorrect">0</div>
+          <div class="stat-label">Acertos</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value red" id="statWrong">0</div>
+          <div class="stat-label">Erros</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value cyan" id="statTime">0s</div>
+          <div class="stat-label">Tempo</div>
+        </div>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="restartQuiz()">
+          🔄 Jogar Novamente
+        </button>
+        <button class="btn btn-secondary" onclick="shareResult()">
+          📤 Compartilhar
+        </button>
+      </div>
+    </div>
+    <div class="footer">
+      <p>brill<span style="color:var(--cyan)">IA</span>nt — <span class="highlight">IA</span> na Prática</p>
+      <p style="margin-top:4px;">Workshop presencial com Bárbara Coelho</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== QUESTIONS DATABASE =====
+const allQuestions = [
+  {
+    category: "Conceitos de IA",
+    question: "O que é Inteligência Artificial (IA)?",
+    options: [
+      "Um robô que pensa exatamente como um ser humano",
+      "Sistemas computacionais capazes de realizar tarefas que normalmente requerem inteligência humana",
+      "Um programa que substitui completamente o trabalho humano",
+      "Uma tecnologia exclusiva para programadores"
+    ],
+    correct: 1,
+    explanation: "IA são sistemas que simulam capacidades humanas como aprendizado, raciocínio e tomada de decisão, mas não pensam como humanos — eles processam dados e identificam padrões."
+  },
+  {
+    category: "Tipos de IA",
+    question: "Qual a principal diferença entre IA Generativa e IA Preditiva?",
+    options: [
+      "IA Generativa é mais cara que a Preditiva",
+      "IA Generativa cria conteúdo novo, enquanto IA Preditiva faz previsões baseadas em dados existentes",
+      "IA Preditiva é mais moderna que a Generativa",
+      "Não existe diferença, são a mesma coisa"
+    ],
+    correct: 1,
+    explanation: "A IA Generativa (como ChatGPT) cria textos, imagens e códigos novos. A IA Preditiva analisa dados históricos para prever tendências e comportamentos futuros."
+  },
+  {
+    category: "Ferramentas de IA",
+    question: "Qual destas é uma ferramenta de IA Generativa desenvolvida pelo Google?",
+    options: [
+      "ChatGPT",
+      "Copilot",
+      "Gemini",
+      "Alexa"
+    ],
+    correct: 2,
+    explanation: "O Gemini (anteriormente Bard) é a ferramenta de IA generativa do Google, capaz de gerar textos, analisar imagens e muito mais."
+  },
+  {
+    category: "Prompts",
+    question: "O que é um 'prompt' no contexto de IA?",
+    options: [
+      "O nome do programa de IA",
+      "Uma instrução ou comando dado à IA para gerar uma resposta",
+      "O resultado que a IA entrega",
+      "Um tipo de erro da IA"
+    ],
+    correct: 1,
+    explanation: "Prompt é a instrução que você dá para a IA. Quanto mais claro e específico for o prompt, melhor será a resposta gerada."
+  },
+  {
+    category: "Prompts",
+    question: "Qual destes é um exemplo de prompt EFICIENTE para o ChatGPT?",
+    options: [
+      "\"Faz um texto\"",
+      "\"Escreva um e-mail profissional de 3 parágrafos para um cliente, agradecendo pela reunião de ontem e confirmando os próximos passos do projeto\"",
+      "\"Me ajuda\"",
+      "\"Texto bom\""
+    ],
+    correct: 1,
+    explanation: "Um prompt eficiente é específico, dá contexto, define formato e objetivo. Quanto mais detalhes, melhor o resultado da IA."
+  },
+  {
+    category: "Produtividade",
+    question: "Como a IA pode ajudar na produtividade do dia a dia corporativo?",
+    options: [
+      "Substituindo todos os funcionários",
+      "Automatizando tarefas repetitivas, resumindo documentos e organizando informações",
+      "Apenas criando apresentações bonitas",
+      "Somente respondendo e-mails"
+    ],
+    correct: 1,
+    explanation: "A IA é uma aliada poderosa para automatizar tarefas repetitivas, resumir reuniões, organizar dados, gerar relatórios e muito mais, liberando tempo para atividades estratégicas."
+  },
+  {
+    category: "Ferramentas de IA",
+    question: "O Microsoft Copilot é integrado a qual suite de aplicativos?",
+    options: [
+      "Google Workspace",
+      "Adobe Creative Suite",
+      "Microsoft 365 (Word, Excel, PowerPoint, etc.)",
+      "Apple iWork"
+    ],
+    correct: 2,
+    explanation: "O Copilot da Microsoft é integrado ao Microsoft 365, ajudando a criar documentos no Word, analisar dados no Excel, montar apresentações no PowerPoint e muito mais."
+  },
+  {
+    category: "Criação de Conteúdo",
+    question: "Qual destas NÃO é uma aplicação comum de IA na criação de conteúdo?",
+    options: [
+      "Gerar textos para redes sociais",
+      "Criar imagens a partir de descrições textuais",
+      "Substituir completamente a criatividade humana",
+      "Sugerir ideias e roteiros para vídeos"
+    ],
+    correct: 2,
+    explanation: "A IA é uma ferramenta que auxilia a criação de conteúdo, mas não substitui a criatividade humana. O melhor resultado vem da colaboração entre humano e IA."
+  },
+  {
+    category: "Análise de Dados",
+    question: "Como a IA pode ajudar na análise de dados?",
+    options: [
+      "Apenas criando gráficos coloridos",
+      "Identificando padrões, tendências e insights em grandes volumes de dados rapidamente",
+      "Inventando dados quando não existem",
+      "Substituindo planilhas por completo"
+    ],
+    correct: 1,
+    explanation: "A IA consegue processar e analisar grandes volumes de dados em segundos, identificando padrões e tendências que levariam horas para um humano encontrar."
+  },
+  {
+    category: "Ética em IA",
+    question: "Qual é uma preocupação ética importante ao usar IA?",
+    options: [
+      "A IA ser muito rápida",
+      "Viés algorítmico, privacidade de dados e transparência nas decisões",
+      "A IA não ter sentimentos",
+      "A IA consumir energia elétrica"
+    ],
+    correct: 1,
+    explanation: "Questões éticas como viés nos dados, privacidade, transparência e responsabilidade são fundamentais ao usar IA, pois decisões automatizadas podem impactar pessoas."
+  },
+  {
+    category: "Futuro da IA",
+    question: "Qual é a tendência mais provável para o futuro da IA no trabalho?",
+    options: [
+      "Todos os empregos serão eliminados",
+      "A IA será proibida nas empresas",
+      "Profissionais que souberem usar IA terão vantagem competitiva",
+      "A IA vai parar de evoluir"
+    ],
+    correct: 2,
+    explanation: "A tendência é que a IA transforme profissões, não as elimine. Quem souber usar IA como ferramenta terá grande vantagem competitiva no mercado de trabalho."
+  },
+  {
+    category: "Automação",
+    question: "O que é automação com IA?",
+    options: [
+      "Usar robôs físicos em fábricas",
+      "Configurar processos que executam tarefas automaticamente usando inteligência artificial",
+      "Programar computadores manualmente",
+      "Desligar sistemas automaticamente"
+    ],
+    correct: 1,
+    explanation: "Automação com IA combina processos automatizados com capacidade de aprendizado e decisão inteligente, indo além de regras fixas para se adaptar a diferentes situações."
+  },
+  {
+    category: "Conceitos de IA",
+    question: "O que significa a sigla 'LLM' no contexto de IA?",
+    options: [
+      "Large Language Model (Modelo de Linguagem de Grande Escala)",
+      "Low Level Machine (Máquina de Baixo Nível)",
+      "Linear Learning Method (Método de Aprendizado Linear)",
+      "Local Language Manager (Gerenciador de Linguagem Local)"
+    ],
+    correct: 0,
+    explanation: "LLM (Large Language Model) são modelos treinados com enormes quantidades de texto, capazes de entender e gerar linguagem natural. ChatGPT e Gemini são exemplos de LLMs."
+  },
+  {
+    category: "Ferramentas de IA",
+    question: "Qual ferramenta de IA é conhecida por gerar imagens a partir de descrições em texto?",
+    options: [
+      "Excel com Copilot",
+      "DALL-E e Midjourney",
+      "Google Sheets",
+      "Trello"
+    ],
+    correct: 1,
+    explanation: "DALL-E (da OpenAI) e Midjourney são ferramentas de IA generativa especializadas em criar imagens a partir de descrições textuais (prompts)."
+  },
+  {
+    category: "Prompts",
+    question: "Qual técnica de prompt consiste em dar exemplos para a IA antes de pedir a tarefa?",
+    options: [
+      "Zero-shot prompting",
+      "Chain-of-thought",
+      "Few-shot prompting",
+      "Prompt reverso"
+    ],
+    correct: 2,
+    explanation: "Few-shot prompting é quando você fornece alguns exemplos do resultado esperado antes de fazer o pedido. Isso ajuda a IA a entender melhor o padrão desejado."
+  },
+  {
+    category: "Ética em IA",
+    question: "O que é 'alucinação' de IA?",
+    options: [
+      "Quando a IA fica lenta",
+      "Quando a IA gera informações falsas ou inventadas com aparência de verdadeiras",
+      "Quando a IA não responde",
+      "Quando a IA cria imagens abstratas"
+    ],
+    correct: 1,
+    explanation: "Alucinação é quando a IA gera informações incorretas ou inventadas, apresentando-as como fatos. Por isso, é fundamental sempre verificar as respostas da IA."
+  },
+  {
+    category: "Produtividade",
+    question: "Qual destas é uma boa prática ao usar IA no trabalho?",
+    options: [
+      "Confiar cegamente em tudo que a IA gera",
+      "Nunca usar IA por medo de erros",
+      "Revisar e validar sempre o conteúdo gerado pela IA antes de usar",
+      "Usar IA apenas para tarefas pessoais"
+    ],
+    correct: 2,
+    explanation: "A IA é uma ferramenta poderosa, mas não é infalível. Sempre revise, valide e adapte o conteúdo gerado antes de utilizá-lo profissionalmente."
+  },
+  {
+    category: "Automação",
+    question: "Qual destes é um exemplo prático de automação com IA no ambiente corporativo?",
+    options: [
+      "Imprimir documentos automaticamente",
+      "Chatbot que responde perguntas frequentes de clientes 24h por dia",
+      "Ligar e desligar o computador em horários fixos",
+      "Enviar e-mails manualmente"
+    ],
+    correct: 1,
+    explanation: "Chatbots com IA são um exemplo clássico de automação inteligente, capazes de entender perguntas em linguagem natural e fornecer respostas relevantes a qualquer hora."
+  },
+  {
+    category: "Criação de Conteúdo",
+    question: "Ao usar IA para criar conteúdo profissional, qual abordagem é mais recomendada?",
+    options: [
+      "Copiar e colar o resultado sem alterações",
+      "Usar a IA como ponto de partida e personalizar o conteúdo com sua expertise",
+      "Ignorar completamente a IA e fazer tudo manual",
+      "Pedir para a IA criar e publicar diretamente"
+    ],
+    correct: 1,
+    explanation: "O ideal é usar a IA como assistente: ela gera um rascunho ou ideias, e você personaliza com seu conhecimento, tom de voz e contexto específico."
+  },
+  {
+    category: "Análise de Dados",
+    question: "Qual ferramenta permite usar IA para analisar dados em planilhas de forma conversacional?",
+    options: [
+      "Paint",
+      "ChatGPT com Advanced Data Analysis (ou Copilot no Excel)",
+      "Bloco de Notas",
+      "Calculator"
+    ],
+    correct: 1,
+    explanation: "O ChatGPT com Advanced Data Analysis e o Copilot no Excel permitem fazer perguntas sobre seus dados em linguagem natural e obter análises, gráficos e insights automaticamente."
+  },
+  {
+    category: "Futuro da IA",
+    question: "O que é 'IA Agêntica' (Agentic AI), uma das tendências mais recentes?",
+    options: [
+      "IA que funciona apenas offline",
+      "IA capaz de agir de forma autônoma, tomar decisões e executar tarefas complexas com mínima intervenção humana",
+      "IA que só responde perguntas simples",
+      "IA exclusiva para agentes de viagem"
+    ],
+    correct: 1,
+    explanation: "IA Agêntica é a nova fronteira: sistemas de IA que podem planejar, decidir e executar sequências de ações de forma autônoma para atingir objetivos complexos."
+  },
+  {
+    category: "Conceitos de IA",
+    question: "Qual a diferença entre IA e Machine Learning (Aprendizado de Máquina)?",
+    options: [
+      "São exatamente a mesma coisa",
+      "Machine Learning é um subcampo da IA focado em aprender padrões a partir de dados",
+      "IA é mais antiga e não é mais usada",
+      "Machine Learning não usa computadores"
+    ],
+    correct: 1,
+    explanation: "Machine Learning é uma área dentro da IA. Enquanto IA é o conceito amplo de máquinas inteligentes, ML é a técnica específica de aprender padrões a partir de dados."
+  },
+  {
+    category: "Ética em IA",
+    question: "Por que é importante ter cuidado ao inserir dados sensíveis em ferramentas de IA?",
+    options: [
+      "Porque a IA pode ficar confusa",
+      "Porque os dados podem ser usados para treinar modelos ou serem expostos, comprometendo a privacidade",
+      "Porque a IA não entende dados sensíveis",
+      "Não é necessário ter cuidado"
+    ],
+    correct: 1,
+    explanation: "Dados inseridos em ferramentas de IA podem ser armazenados e até usados para treinamento. Nunca insira dados confidenciais, senhas ou informações pessoais sensíveis sem verificar a política de privacidade."
+  },
+  {
+    category: "Prompts",
+    question: "Qual elemento NÃO é essencial em um prompt bem estruturado?",
+    options: [
+      "Contexto sobre a situação",
+      "Objetivo claro do que você quer",
+      "Usar palavras em inglês obrigatoriamente",
+      "Formato desejado da resposta"
+    ],
+    correct: 2,
+    explanation: "Um bom prompt precisa de contexto, objetivo claro e formato desejado. Não é necessário usar inglês — as IAs modernas funcionam muito bem em português!"
+  },
+  {
+    category: "Tipos de IA",
+    question: "Qual destes é um exemplo de IA Preditiva no mundo real?",
+    options: [
+      "ChatGPT escrevendo um e-mail",
+      "DALL-E gerando uma imagem",
+      "Netflix recomendando filmes baseado no seu histórico",
+      "Midjourney criando arte digital"
+    ],
+    correct: 2,
+    explanation: "O sistema de recomendação da Netflix é um exemplo clássico de IA Preditiva: ele analisa seu histórico e padrões de consumo para prever quais filmes você vai gostar."
+  }
+];
+
+// ===== GAME STATE =====
+let currentQuestions = [];
+let currentIndex = 0;
+let score = 0;
+let startTime = 0;
+let answered = false;
+
+// ===== PARTICLES =====
+function createParticles() {
+  const container = document.getElementById('particles');
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.left = Math.random() * 100 + '%';
+    p.style.animationDuration = (8 + Math.random() * 12) + 's';
+    p.style.animationDelay = (Math.random() * 10) + 's';
+    p.style.width = p.style.height = (2 + Math.random() * 4) + 'px';
+    container.appendChild(p);
+  }
+}
+
+// ===== CONFETTI =====
+function launchConfetti() {
+  const container = document.getElementById('confetti');
+  container.innerHTML = '';
+  const colors = ['#00e5c8', '#3fb950', '#d29922', '#f85149', '#58a6ff', '#bc8cff'];
+  for (let i = 0; i < 60; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + '%';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.animationDuration = (2 + Math.random() * 3) + 's';
+    piece.style.animationDelay = (Math.random() * 1.5) + 's';
+    piece.style.width = (6 + Math.random() * 8) + 'px';
+    piece.style.height = (6 + Math.random() * 8) + 'px';
+    container.appendChild(piece);
+  }
+  setTimeout(() => container.innerHTML = '', 5000);
+}
+
+// ===== SHUFFLE =====
+function shuffle(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ===== SCREENS =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// ===== START QUIZ =====
+function startQuiz() {
+  currentQuestions = shuffle(allQuestions).slice(0, 20);
+  currentIndex = 0;
+  score = 0;
+  startTime = Date.now();
+  showScreen('quizScreen');
+  renderQuestion();
+}
+
+// ===== RENDER QUESTION =====
+function renderQuestion() {
+  answered = false;
+  const q = currentQuestions[currentIndex];
+  const card = document.getElementById('questionCard');
+
+  // Animate card
+  card.style.animation = 'none';
+  card.offsetHeight; // trigger reflow
+  card.style.animation = 'fadeInUp 0.4s ease-out';
+
+  document.getElementById('questionCategory').textContent = q.category;
+  document.getElementById('questionText').textContent = q.question;
+  document.getElementById('progressText').textContent = `Pergunta ${currentIndex + 1} de ${currentQuestions.length}`;
+  document.getElementById('progressScore').textContent = `${score} ponto${score !== 1 ? 's' : ''}`;
+  document.getElementById('progressFill').style.width = `${(currentIndex / currentQuestions.length) * 100}%`;
+
+  const letters = ['A', 'B', 'C', 'D'];
+  const optionsList = document.getElementById('optionsList');
+  optionsList.innerHTML = '';
+
+  q.options.forEach((opt, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn';
+    btn.innerHTML = `<span class="option-letter">${letters[i]}</span><span>${opt}</span>`;
+    btn.onclick = () => selectAnswer(i);
+    optionsList.appendChild(btn);
+  });
+
+  document.getElementById('feedbackArea').innerHTML = '';
+  document.getElementById('nextBtnArea').innerHTML = '';
+}
+
+// ===== SELECT ANSWER =====
+function selectAnswer(index) {
+  if (answered) return;
+  answered = true;
+
+  const q = currentQuestions[currentIndex];
+  const buttons = document.querySelectorAll('.option-btn');
+  const isCorrect = index === q.correct;
+
+  if (isCorrect) score++;
+
+  buttons.forEach((btn, i) => {
+    btn.disabled = true;
+    if (i === q.correct) {
+      btn.classList.add('correct');
+    } else if (i === index && !isCorrect) {
+      btn.classList.add('wrong');
+    } else {
+      btn.classList.add('dimmed');
+    }
+  });
+
+  // Feedback
+  const feedbackArea = document.getElementById('feedbackArea');
+  feedbackArea.innerHTML = `
+    <div class="feedback ${isCorrect ? 'correct' : 'wrong'}">
+      <span class="feedback-icon">${isCorrect ? '✅' : '❌'}</span>
+      <strong>${isCorrect ? 'Correto!' : 'Incorreto!'}</strong> ${q.explanation}
+    </div>
+  `;
+
+  // Update score display
+  document.getElementById('progressScore').textContent = `${score} ponto${score !== 1 ? 's' : ''}`;
+
+  // Next button
+  const nextBtnArea = document.getElementById('nextBtnArea');
+  const isLast = currentIndex >= currentQuestions.length - 1;
+  nextBtnArea.innerHTML = `
+    <div class="next-btn-wrapper">
+      <button class="btn btn-primary" onclick="${isLast ? 'showResult()' : 'nextQuestion()'}">
+        ${isLast ? '📊 Ver Resultado' : 'Próxima →'}
+      </button>
+    </div>
+  `;
+}
+
+// ===== NEXT QUESTION =====
+function nextQuestion() {
+  currentIndex++;
+  renderQuestion();
+}
+
+// ===== SHOW RESULT =====
+function showResult() {
+  const totalTime = Math.round((Date.now() - startTime) / 1000);
+  const total = currentQuestions.length;
+  const wrong = total - score;
+  const pct = Math.round((score / total) * 100);
+
+  showScreen('resultScreen');
+
+  // Determine rank
+  let rank, rankClass, icon, title, desc;
+  if (pct >= 80) {
+    rank = 'Expert em IA';
+    rankClass = 'expert';
+    icon = '🚀';
+    title = 'Impressionante!';
+    desc = 'Você domina os conceitos de IA e está pronto(a) para aplicar no dia a dia! Continue explorando e liderando a transformação digital na sua empresa.';
+    launchConfetti();
+  } else if (pct >= 50) {
+    rank = 'Praticante de IA';
+    rankClass = 'practitioner';
+    icon = '⚡';
+    title = 'Muito bem!';
+    desc = 'Você já tem uma boa base sobre IA! Com mais prática, vai se tornar um(a) expert. Continue experimentando as ferramentas no seu dia a dia.';
+  } else {
+    rank = 'Iniciante em IA';
+    rankClass = 'beginner';
+    icon = '🌱';
+    title = 'Bom começo!';
+    desc = 'Você está no início da jornada com IA, e isso é ótimo! O workshop "IA na Prática" vai te dar todas as ferramentas para evoluir rapidamente.';
+  }
+
+  document.getElementById('resultIcon').textContent = pct >= 80 ? '🏆' : pct >= 50 ? '🎯' : '📚';
+  document.getElementById('resultScore').textContent = `${pct}%`;
+  document.getElementById('resultScoreDetail').textContent = `${score} de ${total} acertos`;
+  document.getElementById('rankBadge').className = `rank-badge ${rankClass}`;
+  document.getElementById('rankIcon').textContent = icon;
+  document.getElementById('rankTitle').textContent = rank;
+  document.getElementById('resultTitle').textContent = title;
+  document.getElementById('resultDesc').textContent = desc;
+  document.getElementById('statCorrect').textContent = score;
+  document.getElementById('statWrong').textContent = wrong;
+
+  const mins = Math.floor(totalTime / 60);
+  const secs = totalTime % 60;
+  document.getElementById('statTime').textContent = mins > 0 ? `${mins}m${secs}s` : `${secs}s`;
+
+  // Update progress bar to 100%
+  document.getElementById('progressFill').style.width = '100%';
+}
+
+// ===== RESTART =====
+function restartQuiz() {
+  document.getElementById('confetti').innerHTML = '';
+  startQuiz();
+}
+
+// ===== SHARE =====
+function shareResult() {
+  const total = currentQuestions.length;
+  const pct = Math.round((score / total) * 100);
+  let rank;
+  if (pct >= 80) rank = '🚀 Expert em IA';
+  else if (pct >= 50) rank = '⚡ Praticante de IA';
+  else rank = '🌱 Iniciante em IA';
+
+  const text = `Fiz o Quiz "IA na Prática" da brillIAnt e acertei ${score} de ${total} (${pct}%)!\n\nMeu nível: ${rank}\n\nTeste seus conhecimentos também! 🧠`;
+
+  if (navigator.share) {
+    navigator.share({
+      title: 'Quiz IA na Prática — brillIAnt',
+      text: text,
+      url: window.location.href
+    }).catch(() => {});
+  } else {
+    navigator.clipboard.writeText(text + '\n' + window.location.href).then(() => {
+      const btn = document.querySelector('.btn-secondary');
+      const original = btn.innerHTML;
+      btn.innerHTML = '✅ Copiado!';
+      btn.style.borderColor = 'var(--green)';
+      setTimeout(() => {
+        btn.innerHTML = original;
+        btn.style.borderColor = '';
+      }, 2000);
+    }).catch(() => {
+      // Fallback: prompt
+      prompt('Copie o texto abaixo para compartilhar:', text);
+    });
+  }
+}
+
+// ===== INIT =====
+createParticles();
+</script>
+</body>
+</html>
